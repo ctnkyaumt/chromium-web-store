@@ -1,0 +1,70 @@
+[
+    {
+        "name": "uBlock Origin development build",
+        "id": "pgpmlkeoakldbjkgjkloibgcdhjacehi",
+        "aliasIds": [
+            "cgbcahbpdhpcegmbfconppldiemgcoii"
+        ],
+        "updateUrl": "https://github.com/gorhill/uBlock/releases"
+    },
+    {
+        "name": "Linguist - web page translator",
+        "id": "gbefmodhlophhakmoecijeppjblibmie"
+    },
+    {
+        "name": "Sahibinden Fiyat Geçmişi",
+        "id": "ngaolepohofcjgmbpebiffdmobcnbhdf",
+        "updateUrl": "https://raw.githubusercontent.com/ctnkyaumt/chromium-web-store/master/extra/dist/sah.updates.xml"
+    },
+    {
+        "name": "Match Alarm",
+        "id": "fkaklfpnodefadloogmpmeepepamoidf",
+        "updateUrl": "https://raw.githubusercontent.com/ctnkyaumt/chromium-web-store/master/extra/dist/match-alarm.updates.xml"
+    },
+    {
+        "name": "Shake Timer",
+        "id": "jabhkbpnjecieklhknfckjnfhiolhjlf",
+        "updateUrl": "https://raw.githubusercontent.com/ctnkyaumt/chromium-web-store/master/extra/dist/timer_ext.updates.xml"
+    },
+    {
+        "name": "Canlı Kur & Altın Takip",
+        "id": "iajliehiidnhmmgkjaghokelafbpifpl",
+        "updateUrl": "https://raw.githubusercontent.com/ctnkyaumt/chromium-web-store/master/extra/dist/canli-kur.updates.xml"
+    },
+    {
+        "name": "Violentmonkey",
+        "id": "jinjaccalgkegednnccohejagnlnfdag"
+    },
+    {
+        "name": "Recent Bookmarks List",
+        "id": "koppchkdjdakjkdmofpeoccdkkoojanc"
+    },
+    {
+        "name": "Bypass Paywalls Clean",
+        "id": "lkbebcjgcmobigpeffafkodonchffocl",
+        "updateUrl": "https://gitflic.ru/project/magnolia1234/bpc_updates/blob/raw?file=updates.xml"
+    },
+    {
+        "name": "SponsorBlock for YouTube - Skip Sponsorships",
+        "id": "mnjggcdmjocbbbhaepdhchncahnbgone"
+    },
+    {
+        "name": "aktroll blocker",
+        "id": "nkplcgipdoceiofhcjcpfnkkpljnnonm"
+    },
+    {
+        "name": "TablissNG",
+        "id": "dlaogejjiafeobgofajdlkkhjlignalk",
+        "updateUrl": "https://github.com/ctnkyaumt/TablissNG/releases"
+    },
+    {
+        "name": "Chromium Web Store",
+        "id": "ocaahdebbfolfmndjeplogmgcagdmblk",
+        "updateUrl": "https://raw.githubusercontent.com/NeverDecaf/chromium-web-store/master/updates.xml"
+    },
+    {
+        "name": "Always active Window - Always Visible",
+        "id": "obdbjpolelogdpkgimciiebnijhalkbo",
+        "updateUrl": "https://github.com/ctnkyaumt/always-active/releases"
+    }
+]

@@ -87,7 +87,118 @@ const CURATED_EXTENSIONS = [
         updateUrl:
             "https://raw.githubusercontent.com/NeverDecaf/chromium-web-store/master/updates.xml",
     },
+    {
+        name: "Always active Window - Always Visible",
+        id: "obdbjpolelogdpkgimciiebnijhalkbo",
+        updateUrl: "https://github.com/ctnkyaumt/always-active/releases",
+    },
 ];
+const CURATED_EXTENSIONS_URL =
+    "https://raw.githubusercontent.com/ctnkyaumt/chromium-web-store/master/curated_extensions.json";
+const CURATED_EXTENSIONS_CACHE_KEY = "curated_extensions_cache";
+const CURATED_CACHE_TTL_MS = 5 * 60 * 1000;
+
+function normalizeCuratedExtensions(raw) {
+    if (!Array.isArray(raw)) return null;
+    const idRe = /^[a-z]{32}$/i;
+    const normalized = [];
+    for (const item of raw) {
+        if (!item || typeof item !== "object" || Array.isArray(item)) continue;
+        if (typeof item.name !== "string") continue;
+        let name = item.name.trim();
+        if (!name) continue;
+        if (typeof item.id !== "string" || !idRe.test(item.id)) continue;
+        let entry = {
+            name: name,
+            id: item.id.toLowerCase(),
+        };
+        if (item.updateUrl !== undefined) {
+            if (
+                typeof item.updateUrl !== "string" ||
+                !/^https?:\/\//i.test(item.updateUrl.trim())
+            ) {
+                continue;
+            }
+            entry.updateUrl = item.updateUrl.trim();
+        }
+        if (Array.isArray(item.aliasIds)) {
+            let aliasIds = item.aliasIds
+                .filter((aid) => typeof aid === "string" && idRe.test(aid))
+                .map((aid) => aid.toLowerCase());
+            if (aliasIds.length > 0) entry.aliasIds = aliasIds;
+        }
+        if (item.unavailable === true) {
+            entry.unavailable = true;
+        }
+        normalized.push(entry);
+    }
+    return normalized.length > 0 ? normalized : null;
+}
+
+function readCuratedExtensionsCache() {
+    return new Promise((resolve) => {
+        try {
+            if (typeof chrome === "undefined" || !chrome.storage?.local) {
+                resolve(null);
+                return;
+            }
+            chrome.storage.local.get([CURATED_EXTENSIONS_CACHE_KEY], (res) => {
+                if (chrome.runtime?.lastError) {
+                    resolve(null);
+                    return;
+                }
+                resolve(res?.[CURATED_EXTENSIONS_CACHE_KEY] || null);
+            });
+        } catch (_) {
+            resolve(null);
+        }
+    });
+}
+
+function writeCuratedExtensionsCache(items) {
+    try {
+        if (typeof chrome === "undefined" || !chrome.storage?.local) return;
+        chrome.storage.local.set(
+            {
+                [CURATED_EXTENSIONS_CACHE_KEY]: {
+                    items: items,
+                    fetchedAt: Date.now(),
+                },
+            },
+            () => {
+                void chrome.runtime?.lastError;
+            },
+        );
+    } catch (_) {}
+}
+
+async function getCuratedExtensions(forceRefresh = false) {
+    let cache = await readCuratedExtensionsCache();
+    let cached = cache && normalizeCuratedExtensions(cache.items);
+    if (
+        !forceRefresh &&
+        cached &&
+        cache.fetchedAt &&
+        Date.now() - cache.fetchedAt < CURATED_CACHE_TTL_MS
+    ) {
+        return cached;
+    }
+    try {
+        let r = await fetch(CURATED_EXTENSIONS_URL, { cache: "no-store" });
+        if (!r.ok) throw new Error("HTTP " + r.status);
+        let data = await r.json();
+        let valid = normalizeCuratedExtensions(data);
+        if (!valid) throw new Error("Invalid curated extensions payload");
+        writeCuratedExtensionsCache(valid);
+        return valid;
+    } catch (err) {
+        console.warn(
+            "Failed to fetch curated extensions, using fallback:",
+            err,
+        );
+        return cached || CURATED_EXTENSIONS;
+    }
+}
 var fromXML;
 const UPDATE_API_LIMIT = 100; // this appears to be 179 from testing; using 100 to be safe.
 // prettier-ignore
@@ -413,7 +524,8 @@ function checkForUpdates(
     custom_ext_list = [],
 ) {
     let badge_display = "";
-    chrome.management.getAll(function (e) {
+    getCuratedExtensions().then((curatedList) => {
+        chrome.management.getAll(function (e) {
         e.push(...custom_ext_list);
         let default_options = { ...DEFAULT_MANAGEMENT_OPTIONS };
         e.forEach(function (ex) {
@@ -446,7 +558,7 @@ function checkForUpdates(
                     return true;
                 }
                 e.forEach(function (ex) {
-                    let curated = CURATED_EXTENSIONS.find(
+                    let curated = curatedList.find(
                         (c) =>
                             c.id == ex.id ||
                             (c.aliasIds && c.aliasIds.includes(ex.id)),
@@ -638,5 +750,6 @@ function checkForUpdates(
                 });
             });
         });
+    });
     });
 }

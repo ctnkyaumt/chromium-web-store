@@ -34,11 +34,14 @@ function install_extension_list(extList, status_node) {
     });
 }
 
-function load_curated_extensions(installed_extensions) {
+function load_curated_extensions(
+    installed_extensions,
+    curatedList = CURATED_EXTENSIONS,
+) {
     var listdiv = document.getElementById("curated_extensions");
     var status_node = document.getElementById("curated_status");
     var checkboxes = new Map();
-    CURATED_EXTENSIONS.forEach(function (ext) {
+    curatedList.forEach(function (ext) {
         let is_installed =
             installed_extensions.includes(ext.id) ||
             (ext.aliasIds &&
@@ -131,26 +134,23 @@ function load_manual_update_check() {
 function load_options() {
     var maindiv = document.getElementById("updatetoggle");
     var default_options = { ...DEFAULT_MANAGEMENT_OPTIONS };
-    chrome.management.getAll(function (all_extensions) {
+    return Promise.all([
+        getCuratedExtensions(true),
+        new Promise((resolve) => chrome.management.getAll(resolve)),
+    ]).then(([curatedList, all_extensions]) => {
         // curated list needs every installed id, not just auto-updating ones
         installed_extensions = all_extensions.map((ex) => ex.id);
-        load_curated_extensions(installed_extensions);
+        load_curated_extensions(installed_extensions, curatedList);
         load_manual_update_check();
+        let findCurated = (ex) =>
+            curatedList.find(
+                (c) => c.id == ex.id || c.aliasIds?.includes(ex.id),
+            );
         let e = all_extensions.filter(
-            (ex) =>
-                ex.updateUrl ||
-                CURATED_EXTENSIONS.some(
-                    (c) =>
-                        (c.id == ex.id || c.aliasIds?.includes(ex.id)) &&
-                        c.updateUrl,
-                ),
+            (ex) => ex.updateUrl || findCurated(ex)?.updateUrl,
         );
         e.forEach(function (ex) {
-            let uUrl =
-                ex.updateUrl ||
-                CURATED_EXTENSIONS.find(
-                    (c) => c.id == ex.id || c.aliasIds?.includes(ex.id),
-                )?.updateUrl;
+            let uUrl = ex.updateUrl || findCurated(ex)?.updateUrl;
             label = document.createElement("label");
             label.setAttribute(
                 "title",
@@ -197,11 +197,7 @@ function load_options() {
         });
         document.getElementById("import_export_list").value = e
             .map((ex) => {
-                let uUrl =
-                    ex.updateUrl ||
-                    CURATED_EXTENSIONS.find(
-                        (c) => c.id == ex.id || c.aliasIds?.includes(ex.id),
-                    )?.updateUrl;
+                let uUrl = ex.updateUrl || findCurated(ex)?.updateUrl;
                 for (const [re, updaterOptions] of store_extensions) {
                     if (re.test(uUrl)) {
                         if (!updaterOptions.ignore)
